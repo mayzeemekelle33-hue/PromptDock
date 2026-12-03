@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-server/
+runtime/
+release/
+out/
+data/
+*.tmp
+*.log
+.DS_Store

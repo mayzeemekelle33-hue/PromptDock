@@ -1,0 +1,103 @@
+{
+  "name": "promptdock",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PromptDock - Desktop global shortcut + local Web dual-mode prompt manager & optimizer",
+  "author": "PromptDock Contributors",
+  "license": "MIT",
+  "main": "electron/main.cjs",
+  "type": "module",
+  "scripts": {
+    "dev:server": "tsx watch server/entry.ts",
+    "dev:vite": "vite --port 5173 --strictPort",
+    "dev:web": "concurrently -k \"npm:dev:server\" \"npm:dev:vite\"",
+    "dev:desktop": "node scripts/dev-desktop.mjs",
+    "build:web": "tsc --noEmit && vite build",
+    "build:server": "esbuild server/entry.ts --bundle --platform=node --format=cjs --outfile=dist-server/server.cjs",
+    "build": "npm run build:web && npm run build:server",
+    "pack:icon": "node scripts/gen-icon.mjs",
+    "dist:win": "npm run build && npm run pack:icon && electron-builder --win nsis portable",
+    "start:web": "node dist-server/server.cjs --open",
+    "start:desktop": "electron .",
+    "test": "vitest run"
+  },
+  "build": {
+    "appId": "com.promptdock.desktop",
+    "productName": "PromptDock",
+    "asar": true,
+    "asarUnpack": [
+      "dist/**/*",
+      "dist-server/**/*"
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "dist/**/*",
+      "dist-server/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": ".agents/skills",
+        "to": "skills"
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "PromptDock",
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName}-Portable-${version}.${ext}"
+    }
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "lucide-react": "^0.475.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.9",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.13.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "electron": "^34.2.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.25.0",
+    "tailwindcss": "^4.0.9",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0",
+    "vitest": "^3.0.7",
+    "wait-on": "^8.0.2"
+  }
+}
